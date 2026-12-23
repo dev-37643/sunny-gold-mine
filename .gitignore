@@ -1,0 +1,18 @@
+# 依赖与构建产物（本项目零依赖、零构建；为后续工具预留）
+node_modules/
+dist/
+coverage/
+
+# 本地测试、浏览器临时文件与日志
+.tmp/
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+
+# 编辑器与操作系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

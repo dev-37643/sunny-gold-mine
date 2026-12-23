@@ -1,0 +1,11 @@
+{
+  "name": "cloud-gold",
+  "version": "1.0.0",
+  "private": true,
+  "description": "云端金矿 — 蓝天白云下的像素风黄金矿工网页小游戏（零依赖、零构建）",
+  "scripts": {
+    "test": "node --test tests",
+    "bot": "node tools/bot.cjs 1 12",
+    "serve": "python -m http.server 4173 --bind 127.0.0.1"
+  }
+}

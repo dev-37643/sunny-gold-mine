@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>云端金矿 · 像素素材预览</title>
+<style>
+  html,body{margin:0;background:#0c1b38;color:#fff;font:14px Consolas,monospace;}
+  canvas{display:block;image-rendering:pixelated;width:1200px;height:auto;margin:0 auto;}
+  p{text-align:center;color:#9fc4ee;}
+</style>
+</head>
+<body>
+<canvas id="sheet" width="480" height="270" aria-label="云端金矿像素素材总览"></canvas>
+<p>开发辅助页：直接打开本页可检查 <code>src/art.js</code> 生成的全部像素素材。</p>
+<script src="../src/art.js"></script>
+<script>
+  (function () {
+    const ctx = document.getElementById('sheet').getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    // 天空与泥土底色
+    for (let y = 0; y < 270; y++) {
+      ctx.fillStyle = y < 148 ? (y < 75 ? '#219ce6' : y < 120 ? '#49bdf0' : '#b1e7fb') : (y < 205 ? '#8d5140' : '#64352f');
+      ctx.fillRect(0, y, 480, 1);
+    }
+    const names = ['goldSmall','goldMedium','goldLarge','goldHuge','rockSmall','rockLarge','ruby','diamond','bag','tnt'];
+    let x = 14;
+    for (const name of names) {
+      const sp = CloudGold.sprites[name];
+      ctx.fillStyle = 'rgba(42,22,34,.22)';
+      ctx.fillRect(x + 2, 32, sp.width, sp.height);
+      ctx.drawImage(sp, x, 30);
+      ctx.drawImage(sp, x, 80);
+      ctx.drawImage(sp, x, 176);
+      x += sp.width + 12;
+    }
+    const miner = CloudGold.sprites.miner;
+    ctx.drawImage(miner, 210, 22);
+    ctx.drawImage(miner, 210, 174);
+    ctx.drawImage(CloudGold.sprites.cloud_big, 284, 18);
+    ctx.drawImage(CloudGold.sprites.cloud_medium, 356, 38);
+    ctx.drawImage(CloudGold.sprites.cloud_small, 306, 55);
+    ctx.drawImage(CloudGold.sprites.cloud_wisp, 408, 28);
+    ctx.drawImage(CloudGold.sprites.tnt, 410, 82);
+    CloudGold.drawPixelText(ctx, '+$160', 360, 110, '#fff3a6');
+    CloudGold.drawPixelText(ctx, '-$80', 430, 120, '#ff9a82', '#3b1830');
+  })();
+</script>
+</body>
+</html>
