@@ -84,6 +84,8 @@
 
       <!-- ================= 标题界面 ================= -->
       <section class="screen screen--title" id="screenTitle" aria-labelledby="gameTitle">
+        <div class="manga-speedlines" aria-hidden="true"></div>
+        <div class="manga-onomatopoeia" aria-hidden="true"><span>ガシ</span><span>ーン!</span></div>
         <header class="hero">
           <p class="eyebrow"><span class="eyebrow-star" aria-hidden="true">✦</span> 像素矿场 · 今日开张 <span class="eyebrow-star" aria-hidden="true">✦</span></p>
           <h1 class="logo" id="gameTitle" aria-label="云端金矿">
@@ -131,6 +133,10 @@
               <strong id="bestTitle">$0</strong>
             </div>
           </div>
+          <button id="btnDex" class="pixel-btn pixel-btn--ghost dex-open-btn" type="button" aria-label="查看宝藏图鉴" title="宝藏图鉴 (D)">
+            <span class="dex-open-icon" aria-hidden="true">✦</span>
+            <span>宝藏图鉴</span>
+          </button>
         </div>
       </section>
 
@@ -189,6 +195,21 @@
           <div class="modal-actions">
             <button id="btnRetry" class="pixel-btn pixel-btn--primary" type="button"><span>再挖一次</span><span class="btn-key">Enter</span></button>
             <button id="btnHome" class="pixel-btn pixel-btn--ghost" type="button">从头开始</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 宝藏图鉴 ================= -->
+      <section class="screen screen--modal screen--dex" id="screenDex" role="dialog" aria-modal="true" aria-labelledby="dexTitle" hidden>
+        <div class="modal pixel-panel modal--dex">
+          <div class="dex-head">
+            <span class="modal-badge modal-badge--gold">TREASURE DEX</span>
+            <h2 class="modal-title" id="dexTitle">宝藏图鉴</h2>
+            <p class="modal-sub">矿脉深处的秘密，全在这里了。</p>
+          </div>
+          <div class="dex-grid" id="dexGrid"></div>
+          <div class="modal-actions">
+            <button id="btnDexClose" class="pixel-btn pixel-btn--primary modal-main-btn" type="button"><span>返回</span><span class="btn-key">D</span></button>
           </div>
         </div>
       </section>

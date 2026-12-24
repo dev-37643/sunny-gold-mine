@@ -2267,3 +2267,343 @@ button:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   日式漫画主题（首页标题屏）
+   网点纸 · 粗描边 · 速度线 · 拟声词 · 硬阴影
+   ========================================================================== */
+
+/* 漫画网点纸纹理：白底黑点（经典 shoujo/shonen 网点） */
+.manga-dot-grid {
+  background-image: radial-gradient(#000 1px, transparent 1.1px);
+  background-size: 7px 7px;
+}
+
+/* 全屏速度线：从四周向中心放射的漫画动感线 */
+.manga-speedlines {
+  position: absolute;
+  inset: -8%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.34;
+  background:
+    repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      rgba(255, 255, 255, 0) 0deg 6deg,
+      rgba(255, 255, 255, 0.55) 6.5deg 7.5deg
+    );
+  -webkit-mask-image: radial-gradient(ellipse 52% 62% at 50% 50%, transparent 34%, #000 62%, transparent 84%);
+  mask-image: radial-gradient(ellipse 52% 62% at 50% 50%, transparent 34%, #000 62%, transparent 84%);
+  animation: mangaSpeedSpin 26s linear infinite;
+}
+
+@keyframes mangaSpeedSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* 拟声词：右上角爆裂的日文音效字，漫画灵魂 */
+.manga-onomatopoeia {
+  position: absolute;
+  top: 4cqw;
+  right: 5cqw;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 0.82;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "MS Gothic", "Arial Black", sans-serif;
+  font-weight: 900;
+  color: #ffec3d;
+  -webkit-text-stroke: 0.22cqw #16161a;
+  paint-order: stroke fill;
+  text-shadow: 0.3cqw 0.3cqw 0 #e03e2f, 0.5cqw 0.5cqw 0 rgba(0, 0, 0, 0.4);
+  transform: rotate(9deg);
+  animation: mangaPop 2.6s cubic-bezier(0.18, 0.89, 0.32, 1.18) infinite;
+}
+
+.manga-onomatopoeia span:first-child {
+  font-size: 5.6cqw;
+  letter-spacing: 0.02em;
+}
+
+.manga-onomatopoeia span:last-child {
+  font-size: 4.1cqw;
+  letter-spacing: -0.04em;
+}
+
+@keyframes mangaPop {
+  0% { transform: rotate(9deg) scale(0.55); opacity: 0; }
+  28% { transform: rotate(7deg) scale(1.16); opacity: 1; }
+  45% { transform: rotate(10deg) scale(1); }
+  70% { transform: rotate(8deg) scale(1.05); }
+  100% { transform: rotate(9deg) scale(1); opacity: 1; }
+}
+
+/* 漫画风标题背景：更浓烈的天空渐变 + 网点叠加 */
+.screen--title {
+  background:
+    linear-gradient(180deg, rgba(9, 42, 92, 0.34) 0%, rgba(9, 42, 92, 0) 30%, rgba(9, 42, 92, 0) 68%, rgba(9, 42, 92, 0.34) 100%),
+    radial-gradient(ellipse 80% 70% at 50% 30%, rgba(255, 255, 255, 0.12) 0%, transparent 55%);
+}
+
+/* 漫画 logo：更粗的描边 + 更夸张的多层阴影 */
+.logo-face {
+  -webkit-text-stroke: 0.42cqw #141a2c;
+  text-shadow:
+    0.3cqw 0.3cqw 0 #f08d28,
+    0.6cqw 0.6cqw 0 #c86019,
+    0.9cqw 0.9cqw 0 rgba(102, 49, 18, 0.5);
+}
+
+/* 漫画 eyebrow 顶标：改成斜切的黑白漫画标签 */
+.eyebrow {
+  background: #141a2c;
+  color: #ffec3d;
+  border: 0.22cqw solid #000;
+  box-shadow: 0.32cqw 0.32cqw 0 #e03e2f;
+  transform: rotate(-2deg);
+}
+
+/* 漫画面板：奶油底换成网点纸 + 粗黑描边 + 大硬阴影 */
+.title-panel {
+  background-color: #fffef7;
+  background-image:
+    radial-gradient(rgba(20, 26, 44, 0.13) 1px, transparent 1.1px);
+  background-size: 0.62cqw 0.62cqw;
+  border: 0.4cqw solid #141a2c;
+  box-shadow:
+    inset 0 0 0 0.16cqw rgba(255, 255, 255, 0.7),
+    0.6cqw 0.6cqw 0 #141a2c,
+    1.1cqw 1.1cqw 0 rgba(224, 62, 47, 0.85);
+}
+
+/* 漫画 slogan：加大加粗，倾斜 */
+.title-slogan {
+  font-size: 2.3cqw;
+  font-weight: 900;
+  letter-spacing: 0.08cqw;
+  color: #141a2c;
+  transform: rotate(-1.2deg);
+}
+
+/* 漫画序号：圆形带放射线，像分镜里的爆炸编号 */
+.how-num {
+  border-radius: 50%;
+  background: #141a2c;
+  color: #ffec3d;
+  border: 0.22cqw solid #000;
+  box-shadow:
+    0.18cqw 0.18cqw 0 #e03e2f,
+    0 0 0 0.18cqw #fff;
+}
+
+/* 漫画主按钮：橙红爆裂色 + 粗描边 + 放射高光 */
+.screen--title .pixel-btn--primary {
+  background: #ffb52e;
+  background-image: linear-gradient(180deg, #ffe36b 0%, #ffb52e 58%, #f0891e 100%);
+  border: 0.32cqw solid #141a2c;
+  color: #141a2c;
+  box-shadow:
+    inset 0 0.26cqw 0 rgba(255, 252, 220, 0.7),
+    inset 0 -0.28cqw 0 rgba(205, 100, 18, 0.5),
+    0.5cqw 0.5cqw 0 #141a2c;
+  text-shadow: 0 0.1cqw 0 rgba(255, 250, 210, 0.6);
+}
+
+.screen--title .pixel-btn--primary:hover {
+  background-image: linear-gradient(180deg, #fff0a0 0%, #ffc84d 58%, #f79b2a 100%);
+  transform: translateY(-0.14cqw) rotate(-1deg);
+}
+
+.screen--title .pixel-btn--primary:active {
+  transform: translateY(0.36cqw) rotate(-1deg);
+  box-shadow:
+    inset 0 0.18cqw 0 rgba(255, 252, 220, 0.5),
+    inset 0 -0.16cqw 0 rgba(205, 100, 18, 0.5),
+    0.14cqw 0.14cqw 0 #141a2c;
+}
+
+/* 漫画最佳资产徽章：黑白 + 红星 */
+.record-chip {
+  background: #141a2c;
+  border: 0.22cqw solid #000;
+  box-shadow: 0.28cqw 0.28cqw 0 #e03e2f;
+  color: #fff;
+  transform: rotate(1.5deg);
+}
+
+.record-chip strong {
+  color: #ffec3d;
+}
+
+/* ==========================================================================
+   宝藏图鉴（漫画风浮层）
+   ========================================================================== */
+
+/* 标题屏的图鉴入口按钮 */
+.dex-open-btn {
+  margin-top: 0.8cqw;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5cqw;
+  font-weight: 700;
+}
+
+.dex-open-icon {
+  color: #ffec3d;
+  font-size: 1.1em;
+  line-height: 1;
+}
+
+/* 图鉴浮层：基于 .screen--modal 的遮罩 + 居中，仅提升层级并弱化网点 */
+.screen--dex {
+  z-index: 40;
+  background-color: rgba(9, 20, 42, 0.78);
+}
+
+/* 图鉴面板：漫画网点 + 粗描边 + 硬阴影 */
+.modal--dex {
+  width: 92cqw;
+  max-width: 92cqw;
+  max-height: 90%;
+  overflow-y: auto;
+  background-color: #fffef7;
+  background-image: radial-gradient(rgba(20, 26, 44, 0.10) 1px, transparent 1.1px);
+  background-size: 0.62cqw 0.62cqw;
+  border: 0.4cqw solid #141a2c;
+  box-shadow:
+    inset 0 0 0 0.16cqw rgba(255, 255, 255, 0.7),
+    0.6cqw 0.6cqw 0 #141a2c,
+    1.1cqw 1.1cqw 0 rgba(224, 62, 47, 0.85);
+}
+
+.dex-head {
+  text-align: center;
+  margin-bottom: 0.8cqw;
+}
+
+.dex-head .modal-title {
+  color: #141a2c;
+  font-size: 2.4cqw;
+  letter-spacing: 0.12cqw;
+  text-shadow: 0.2cqw 0.2cqw 0 #ffec3d;
+}
+
+.dex-head .modal-sub {
+  color: #4f5f7c;
+  margin-bottom: 0;
+}
+
+/* 图鉴卡片网格 */
+.dex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15cqw, 1fr));
+  gap: 0.8cqw;
+}
+
+.dex-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.9cqw 0.7cqw 0.8cqw;
+  background: #fff;
+  border: 0.28cqw solid #141a2c;
+  border-radius: 0.5cqw;
+  box-shadow: 0.34cqw 0.34cqw 0 rgba(20, 26, 44, 0.85);
+  transition: transform 0.12s ease;
+}
+
+.dex-card:hover {
+  transform: translateY(-0.24cqw) rotate(-0.8deg);
+}
+
+.dex-card--gold { border-color: #c88a1e; }
+.dex-card--gem { border-color: #1f8ce6; }
+.dex-card--rock { border-color: #7e8799; }
+.dex-card--bag { border-color: #b57a2e; }
+.dex-card--tnt { border-color: #e03e2f; }
+
+.dex-sprite {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  width: 5.4cqw;
+  height: 5.4cqw;
+  object-fit: contain;
+  margin-bottom: 0.4cqw;
+}
+
+.dex-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28cqw;
+  width: 100%;
+  text-align: center;
+}
+
+.dex-name {
+  font-size: 1.15cqw;
+  font-weight: 900;
+  color: #141a2c;
+  letter-spacing: 0.04cqw;
+}
+
+.dex-kind {
+  font-size: 0.72cqw;
+  font-weight: 700;
+  padding: 0.1cqw 0.55cqw;
+  border-radius: 2px;
+  color: #fff;
+  background: #4f5f7c;
+  letter-spacing: 0.06cqw;
+}
+
+.dex-kind--gold { background: #c88a1e; }
+.dex-kind--gem { background: #1f8ce6; }
+.dex-kind--rock { background: #7e8799; }
+.dex-kind--bag { background: #b57a2e; }
+.dex-kind--tnt { background: #e03e2f; }
+
+.dex-rarity {
+  display: flex;
+  gap: 0.14cqw;
+  font-size: 0.95cqw;
+  color: #cfd6e2;
+  line-height: 1;
+}
+
+.dex-rarity span.is-on { color: #ffb52e; }
+
+.dex-stats {
+  display: flex;
+  gap: 0.7cqw;
+  margin-top: 0.28cqw;
+}
+
+.dex-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+
+.dex-stat span {
+  font-size: 0.68cqw;
+  color: #7b869a;
+}
+
+.dex-stat strong {
+  font-size: 1.05cqw;
+  font-weight: 900;
+  color: #141a2c;
+}
+
+.dex-card--tnt .dex-stat strong { color: #e03e2f; }
+
+.dex-blurb {
+  margin: 0.4cqw 0 0;
+  font-size: 0.78cqw;
+  line-height: 1.35;
+  color: #4f5f7c;
+}

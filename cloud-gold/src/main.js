@@ -35,7 +35,11 @@
     screenPause: $('screenPause'),
     screenClear: $('screenClear'),
     screenOver: $('screenOver'),
+    screenDex: $('screenDex'),
     btnStart: $('btnStart'),
+    btnDex: $('btnDex'),
+    btnDexClose: $('btnDexClose'),
+    dexGrid: $('dexGrid'),
     btnPause: $('btnPause'),
     btnMute: $('btnMute'),
     btnShootTouch: $('btnShootTouch'),
@@ -107,6 +111,139 @@
     const rounded = Math.round(Number(value) || 0);
     const sign = rounded < 0 ? '-' : '';
     return sign + '$' + Math.abs(rounded).toLocaleString('en-US');
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* 宝藏图鉴                                                               */
+  /* ---------------------------------------------------------------------- */
+
+  // 稀有度星级与趣味描述，key 与 CG.ITEMS 的 sprite 名一致。
+  const DEX_META = {
+    goldSmall: { rarity: 1, blurb: '矿脉里最常见的零钱，轻巧好带，见者有份。' },
+    goldMedium: { rarity: 2, blurb: '成色不错的金矿石，一钩下去小赚一笔。' },
+    goldLarge: { rarity: 3, blurb: '沉甸甸的大金块，抱回来手都酸了，但值！' },
+    goldHuge: { rarity: 5, blurb: '传说中的狗头金，挖到就是一夜暴富。' },
+    rockSmall: { rarity: 1, blurb: '碍事的小石头，又重又便宜，纯粹添乱。' },
+    rockLarge: { rarity: 1, blurb: '比狗还重的巨岩，勾到它基本等于浪费时间。' },
+    ruby: { rarity: 4, blurb: '炽热的红宝石，轻盈夺目，矿工的心头好。' },
+    diamond: { rarity: 5, blurb: '蓝钻之王，全场最值钱也最轻，见到就抢！' },
+    bag: { rarity: 3, blurb: '神秘袋里装的是惊喜还是惊吓？全看运气。' },
+    tnt: { rarity: 2, blurb: '千万别碰！一炸就赔钱，离它越远越好。' },
+  };
+
+  const DEX_ORDER = [
+    'goldSmall', 'goldMedium', 'goldLarge', 'goldHuge',
+    'rockSmall', 'rockLarge', 'ruby', 'diamond', 'bag', 'tnt',
+  ];
+
+  const DEX_KIND_LABEL = {
+    gold: '黄金',
+    gem: '宝石',
+    rock: '岩石',
+    bag: '神秘袋',
+    tnt: '炸药',
+  };
+
+  function renderDex() {
+    if (!dom.dexGrid) return;
+    dom.dexGrid.innerHTML = '';
+    const items = CG.ITEMS || {};
+
+    for (const key of DEX_ORDER) {
+      const item = items[key];
+      if (!item) continue;
+      const meta = DEX_META[key] || { rarity: 1, blurb: '' };
+      const kindLabel = DEX_KIND_LABEL[item.kind] || item.kind;
+
+      const card = document.createElement('article');
+      card.className = 'dex-card dex-card--' + item.kind;
+
+      // 像素图：用独立 canvas 绘制 sprite，天然与游戏内一致
+      const canvas = document.createElement('canvas');
+      canvas.className = 'dex-sprite';
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', item.name);
+      const sprite = CG.sprites ? CG.sprites[item.sprite] : null;
+      const pad = 6;
+      if (sprite) {
+        canvas.width = sprite.width + pad * 2;
+        canvas.height = sprite.height + pad * 2;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        CG.drawSprite(ctx, item.sprite, pad, pad, false);
+      } else {
+        canvas.width = 40;
+        canvas.height = 40;
+      }
+
+      const body = document.createElement('div');
+      body.className = 'dex-card-body';
+
+      const nameRow = document.createElement('div');
+      nameRow.className = 'dex-name';
+      nameRow.textContent = item.name;
+
+      const kindChip = document.createElement('span');
+      kindChip.className = 'dex-kind dex-kind--' + item.kind;
+      kindChip.textContent = kindLabel;
+
+      const rarityRow = document.createElement('div');
+      rarityRow.className = 'dex-rarity';
+      rarityRow.setAttribute('aria-label', '稀有度 ' + meta.rarity + ' 星');
+      for (let i = 0; i < 5; i++) {
+        const star = document.createElement('span');
+        star.textContent = '★';
+        if (i < meta.rarity) star.className = 'is-on';
+        rarityRow.appendChild(star);
+      }
+
+      const stats = document.createElement('div');
+      stats.className = 'dex-stats';
+      const value = document.createElement('div');
+      value.className = 'dex-stat';
+      value.innerHTML = '<span>价值</span><strong>' + (item.value == null ? '?' : formatMoney(item.value)) + '</strong>';
+      const weight = document.createElement('div');
+      weight.className = 'dex-stat';
+      weight.innerHTML = '<span>重量</span><strong>' + (item.weight != null ? item.weight.toFixed(1) : '?') + '</strong>';
+      stats.appendChild(value);
+      stats.appendChild(weight);
+
+      const blurb = document.createElement('p');
+      blurb.className = 'dex-blurb';
+      blurb.textContent = meta.blurb;
+
+      body.appendChild(nameRow);
+      body.appendChild(kindChip);
+      body.appendChild(rarityRow);
+      body.appendChild(stats);
+      body.appendChild(blurb);
+
+      card.appendChild(canvas);
+      card.appendChild(body);
+      dom.dexGrid.appendChild(card);
+    }
+  }
+
+  let dexFromPhase = 'title';
+  function openDex() {
+    if (engine.phase === 'clear' || engine.phase === 'over') return;
+    dexFromPhase = engine.phase;
+    renderDex();
+    dom.screenDex.hidden = false;
+    dom.frame.dataset.dexOpen = 'true';
+    document.body.dataset.dexOpen = 'true';
+    // 关闭 HUD 遮挡，让图鉴独占画面
+    dom.hud.setAttribute('aria-hidden', 'true');
+    focusSoon(dom.btnDexClose, engine.phase);
+  }
+
+  function closeDex() {
+    dom.screenDex.hidden = true;
+    dom.frame.dataset.dexOpen = 'false';
+    document.body.dataset.dexOpen = 'false';
+    if (engine.phase === 'playing') {
+      dom.hud.setAttribute('aria-hidden', 'false');
+    }
   }
 
   let liveTimer = null;
@@ -201,6 +338,13 @@
     const phase = engine.phase;
     dom.frame.dataset.phase = phase;
     document.body.dataset.phase = phase;
+
+    // 进入结算画面时，若有图鉴浮层则强制关闭
+    if ((phase === 'clear' || phase === 'over') && dom.screenDex && !dom.screenDex.hidden) {
+      dom.screenDex.hidden = true;
+      dom.frame.dataset.dexOpen = 'false';
+      document.body.dataset.dexOpen = 'false';
+    }
 
     dom.screenTitle.hidden = phase !== 'title';
     for (const key of Object.keys(modalScreens)) {
@@ -393,6 +537,17 @@
     event.preventDefault();
     startNewRun();
   });
+  dom.btnDex.addEventListener('click', (event) => {
+    event.preventDefault();
+    audio.unlock();
+    audio.play('click');
+    openDex();
+  });
+  dom.btnDexClose.addEventListener('click', (event) => {
+    event.preventDefault();
+    audio.play('click');
+    closeDex();
+  });
   dom.btnPause.addEventListener('click', (event) => {
     event.preventDefault();
     audio.unlock();
@@ -440,6 +595,29 @@
   window.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const code = event.code;
+
+    // 图鉴为独立浮层：优先处理打开/关闭
+    if (code === 'KeyD') {
+      if (event.repeat) return;
+      event.preventDefault();
+      if (dom.screenDex && !dom.screenDex.hidden) {
+        audio.play('click');
+        closeDex();
+      } else if (engine.phase === 'title' || engine.phase === 'playing' || engine.phase === 'paused') {
+        audio.unlock();
+        audio.play('click');
+        openDex();
+      }
+      return;
+    }
+    if (dom.screenDex && !dom.screenDex.hidden) {
+      if (code === 'Escape') {
+        event.preventDefault();
+        audio.play('click');
+        closeDex();
+      }
+      return;
+    }
 
     if (code === 'KeyM') {
       if (event.repeat) return;

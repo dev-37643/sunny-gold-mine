@@ -124,6 +124,10 @@
       this.popups = [];
       this.shake = 0;
       this.shakeDuration = 0.38;
+      // 命中顿挫（hit-stop）：钻石被抓到瞬间冻结画面制造“卡一下”的手感
+      this.hitstop = 0;
+      this.flash = 0; // 全屏白光强度 0~1
+      this.flashColor = '#ffffff';
 
       this.skyCanvas = this._buildSky();
       this.mountainsCanvas = this._buildMountains();
@@ -150,6 +154,8 @@
       this.particles = [];
       this.popups = [];
       this.shake = 0;
+      this.hitstop = 0;
+      this.flash = 0;
     }
 
     /* ------------------------------------------------------------------ */
@@ -707,6 +713,36 @@
     onAttach(payload) {
       const item = payload.item;
       const colors = PARTICLES_BY_KIND[item.kind] || PARTICLES_BY_KIND.rock;
+
+      // 钻石命中：顿挫停顿 + 星芒爆闪 + 屏幕震动（日漫式“叮！”时刻）
+      if (item.kind === 'gem') {
+        this.hitstop = 0.09; // 冻结约 90ms，制造顿挫感
+        this.flash = 0.85;
+        this.flashColor = item.type === 'diamond' ? '#d9fdff' : '#ffe6ec';
+        this.shake = 0.22; // 轻量震动，避免与 TNT 爆炸震动混淆
+
+        // 星芒爆闪：一圈放射状粒子 + 中心高亮
+        for (let i = 0; i < 22; i++) {
+          const angle = (i / 22) * TAU;
+          const speed = 30 + Math.random() * 70;
+          this.particles.push({
+            x: item.x, y: item.y,
+            vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+            gravity: 40, life: 0.32 + Math.random() * 0.28, age: 0,
+            size: Math.random() < 0.4 ? 2 : 1,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            twinkle: true, // 星芒粒子会闪烁
+          });
+        }
+        // 中心白色十字星芒
+        this.particles.push({
+          x: item.x, y: item.y, vx: 0, vy: 0, gravity: 0,
+          life: 0.22, age: 0, size: 0,
+          color: '#ffffff', star: { size: 5 },
+        });
+        return;
+      }
+
       for (let i = 0; i < 4; i++) {
         const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
         const speed = 18 + Math.random() * 36;
@@ -797,36 +833,75 @@
       this.time += step;
       const motion = this.reducedMotion ? 0.22 : 1;
 
-      for (const cloud of this.clouds) {
-        const sprite = Art.sprites['cloud_' + cloud.type];
-        const width = sprite ? sprite.width : 40;
-        cloud.x += cloud.speed * motion * step;
-        if (cloud.x > W + 22) cloud.x -= W + width + 44;
+      // 顿挫期间冻结动画推进，制造“卡一下”的手感
+      const frozen = this.hitstop > 0;
+      if (frozen) {
+        this.hitstop = Math.max(0, this.hitstop - step);
       }
-      for (const bird of this.birds) {
-        bird.x += bird.speed * motion * step;
-        bird.flap = (bird.flap + step * (this.reducedMotion ? 1.4 : 3.1)) % 1;
-        if (bird.x > W + 8) bird.x = -8;
-      }
+      if (this.flash > 0) this.flash = Math.max(0, this.flash - step * 6);
 
-      for (const particle of this.particles) {
-        particle.age += step;
-        particle.x += particle.vx * step;
-        particle.y += particle.vy * step;
-        particle.vy += particle.gravity * step;
-        particle.vx *= Math.pow(0.985, step * 60);
-      }
-      this.particles = this.particles.filter((p) => p.age < p.life && p.y < H + 6 && p.x > -6 && p.x < W + 6);
+      if (!frozen) {
+        for (const cloud of this.clouds) {
+          const sprite = Art.sprites['cloud_' + cloud.type];
+          const width = sprite ? sprite.width : 40;
+          cloud.x += cloud.speed * motion * step;
+          if (cloud.x > W + 22) cloud.x -= W + width + 44;
+        }
+        for (const bird of this.birds) {
+          bird.x += bird.speed * motion * step;
+          bird.flap = (bird.flap + step * (this.reducedMotion ? 1.4 : 3.1)) % 1;
+          if (bird.x > W + 8) bird.x = -8;
+        }
 
-      for (const popup of this.popups) popup.age += step;
-      this.popups = this.popups.filter((p) => p.age < p.duration);
-      if (this.shake > 0) this.shake = Math.max(0, this.shake - step);
+        for (const particle of this.particles) {
+          particle.age += step;
+          particle.x += particle.vx * step;
+          particle.y += particle.vy * step;
+          particle.vy += particle.gravity * step;
+          particle.vx *= Math.pow(0.985, step * 60);
+        }
+        this.particles = this.particles.filter((p) => p.age < p.life && p.y < H + 6 && p.x > -6 && p.x < W + 6);
+
+        for (const popup of this.popups) popup.age += step;
+        this.popups = this.popups.filter((p) => p.age < p.duration);
+        if (this.shake > 0) this.shake = Math.max(0, this.shake - step);
+      }
     }
 
     _drawParticles(ctx) {
       for (const p of this.particles) {
         if (p.age > p.life * 0.78 && Math.floor(p.age * 48) % 2 === 0) continue;
-        px(ctx, p.x, p.y, p.color, p.size, p.size);
+
+        // 中心白色十字星芒
+        if (p.star) {
+          const s = p.star.size;
+          const cx = Math.round(p.x);
+          const cy = Math.round(p.y);
+          const t = p.age / p.life;
+          const fade = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4;
+          ctx.globalAlpha = Math.max(0, fade);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(cx - s, cy, s * 2 + 1, 1);
+          ctx.fillRect(cx, cy - s, 1, s * 2 + 1);
+          if (s >= 3) {
+            ctx.fillRect(cx - s + 1, cy - s + 1, 1, 1);
+            ctx.fillRect(cx + s - 1, cy - s + 1, 1, 1);
+            ctx.fillRect(cx - s + 1, cy + s - 1, 1, 1);
+            ctx.fillRect(cx + s - 1, cy + s - 1, 1, 1);
+          }
+          ctx.fillStyle = '#eaffff';
+          ctx.fillRect(cx, cy, 1, 1);
+          ctx.globalAlpha = 1;
+          continue;
+        }
+
+        // 星芒闪烁粒子
+        if (p.twinkle && Math.floor(p.age * 40) % 3 === 0) {
+          ctx.fillStyle = '#ffffff';
+        } else {
+          ctx.fillStyle = p.color;
+        }
+        px(ctx, p.x, p.y, ctx.fillStyle, p.size, p.size);
       }
     }
 
@@ -889,6 +964,15 @@
       this._drawPopups(ctx);
 
       ctx.restore();
+
+      // 全屏白光爆闪（钻石命中）
+      if (this.flash > 0) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, this.flash);
+        ctx.fillStyle = this.flashColor;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
     }
   }
 
