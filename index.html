@@ -4,214 +4,137 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0c1b38">
-  <meta name="description" content="云端金矿：一款蓝天白云下的像素风黄金矿工游戏。甩动抓钩，抓金块、挖钻石，在倒计时结束前达成目标！">
-  <title>云端金矿 · 像素挖矿小游戏</title>
+  <meta name="description" content="个人主页：一位热爱像素游戏与前端开发的全栈开发者。这里记录作品、项目与联系方式。">
+  <title>个人主页 · 开发者</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%231c9be4'/%3E%3Cpath fill='%23ffd447' d='M3 5h2V3h6v2h2v2h1v4h-1v1h-2v1H5v-1H3v-1H2V7h1z'/%3E%3Cpath fill='%23fff4ad' d='M5 5h4v2H5z'/%3E%3Cpath fill='%23c97818' d='M6 10h6v1H6z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="page-bg" aria-hidden="true"></div>
-  <main class="page">
-    <div class="game-frame" id="gameFrame" data-phase="title">
-      <canvas id="gameCanvas" width="480" height="270" role="img" aria-label="像素风黄金矿工游戏画面：蓝天白云下，矿工老金用绞盘垂下抓钩，地下埋着金块、宝石、岩石、神秘袋和炸药。按空格或点击画面放钩。">
-        您的浏览器版本过旧，无法显示游戏画布。请使用较新的 Chrome、Edge 或 Firefox 浏览器。
-      </canvas>
 
-      <!-- ================= 游戏 HUD ================= -->
-      <div class="hud" id="hud" aria-hidden="true">
-        <div class="hud-card hud-level">
-          <div class="hud-kicker">关卡</div>
-          <span class="hud-level-no" id="hudLevelNo">01</span>
-          <span class="hud-level-name" id="hudLevelName">云上来客</span>
-          <div class="hud-bank"><span>总资产</span><strong id="hudBankroll">$0</strong></div>
-        </div>
+  <!-- ================= 导航 ================= -->
+  <header class="topbar">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">◆</span>
+      <span class="brand-name">你的名字</span>
+      <em class="brand-en">PORTFOLIO</em>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#about">关于我</a>
+      <a href="#skills">技能</a>
+      <a href="#works">作品</a>
+      <a href="#contact">联系</a>
+    </nav>
+  </header>
 
-        <div class="hud-card hud-goal">
-          <div class="goal-head">
-            <span class="hud-kicker">本关目标</span>
-            <span class="goal-earned">已赚 <strong id="hudEarnings">$0</strong></span>
-          </div>
-          <div class="goal-main">
-            <strong class="goal-value" id="hudGoal">$650</strong>
-            <div class="goal-bar" id="goalBar" role="progressbar" aria-label="本关目标进度" aria-valuemin="0" aria-valuemax="650" aria-valuenow="0">
-              <div class="goal-fill" id="goalFill"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="hud-side">
-          <div class="hud-card hud-timer" id="timerCard">
-            <svg class="timer-icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-              <g fill="currentColor">
-                <rect x="5" y="1" width="6" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/>
-                <rect x="1" y="5" width="2" height="6"/><rect x="13" y="5" width="2" height="6"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/>
-                <rect x="5" y="13" width="6" height="2"/><rect x="7" y="4" width="2" height="5"/><rect x="8" y="7" width="4" height="2"/>
-              </g>
-            </svg>
-            <div class="timer-copy">
-              <span class="hud-kicker">剩余时间</span>
-              <div class="timer-value"><strong id="hudTime">60</strong><span class="timer-unit">秒</span></div>
-            </div>
-          </div>
-          <button id="btnPause" class="icon-btn hud-btn" type="button" aria-label="暂停游戏" title="暂停 (P)">
-            <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="3" width="3" height="10" fill="currentColor"/><rect x="9" y="3" width="3" height="10" fill="currentColor"/></svg>
-          </button>
-          <button id="btnMute" class="icon-btn hud-btn" type="button" aria-label="关闭音效" aria-pressed="false" title="静音 (M)">
-            <svg class="ico ico-sound-on" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-              <g fill="currentColor"><rect x="1" y="6" width="2" height="4"/><rect x="3" y="5" width="2" height="6"/><rect x="5" y="3" width="2" height="10"/><rect x="7" y="1" width="2" height="14"/><rect x="10" y="6" width="1" height="4"/><rect x="12" y="4" width="1" height="8"/><rect x="14" y="2" width="1" height="12"/></g>
-            </svg>
-            <svg class="ico ico-sound-off" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-              <g fill="currentColor"><rect x="1" y="6" width="2" height="4"/><rect x="3" y="5" width="2" height="6"/><rect x="5" y="3" width="2" height="10"/><rect x="7" y="1" width="2" height="14"/></g>
-              <g fill="#d94343"><rect x="10" y="7" width="5" height="2"/><rect x="11" y="5" width="3" height="6" opacity=".4"/></g>
-            </svg>
-          </button>
-        </div>
+  <main class="page" id="top">
+    <!-- ================= 首屏 ================= -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <p class="eyebrow"><span aria-hidden="true">✦</span> 你好，我是 <span aria-hidden="true">✦</span></p>
+      <h1 class="hero-title" id="heroTitle">你的名字</h1>
+      <div class="hero-ribbon">
+        <span class="ribbon-line"></span>
+        <span class="hero-role">全栈开发者 · 像素游戏爱好者</span>
+        <span class="ribbon-line"></span>
       </div>
-
-      <!-- 游玩时的轻量键位提示 -->
-      <div class="play-hint" aria-hidden="true">
-        <kbd>空格</kbd><span>或点击画面</span><i></i><b>放钩！</b>
+      <p class="hero-desc">写代码、做游戏、搭网站。喜欢把脑洞变成能点开就玩的东西。</p>
+      <div class="hero-actions">
+        <a class="pixel-btn pixel-btn--primary pixel-btn--hero" href="#works">
+          <span>看看我的作品</span><span class="btn-arrow" aria-hidden="true">▶</span>
+        </a>
+        <a class="pixel-btn pixel-btn--ghost" href="#contact">联系我</a>
       </div>
+    </section>
 
-      <!-- 触屏玩家的放钩按钮 -->
-      <button id="btnShootTouch" class="shoot-touch" type="button" aria-label="放钩">
-        <svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
-          <g fill="#15284b"><rect x="11" y="7" width="2" height="13"/><rect x="9" y="9" width="2" height="3"/><rect x="13" y="9" width="2" height="3"/><rect x="8" y="12" width="2" height="3"/><rect x="14" y="12" width="2" height="3"/><rect x="9" y="15" width="2" height="2"/><rect x="13" y="15" width="2" height="2"/></g>
-          <g fill="#b56f1f"><rect x="12" y="1" width="2" height="6"/><rect x="9" y="3" width="3" height="2"/><rect x="14" y="3" width="3" height="2"/><rect x="8" y="4" width="2" height="2"/><rect x="16" y="4" width="2" height="2"/></g>
-        </svg>
-        <span>放钩！</span>
-      </button>
-
-      <!-- ================= 标题界面 ================= -->
-      <section class="screen screen--title" id="screenTitle" aria-labelledby="gameTitle">
-        <header class="hero">
-          <p class="eyebrow"><span class="eyebrow-star" aria-hidden="true">✦</span> 像素矿场 · 今日开张 <span class="eyebrow-star" aria-hidden="true">✦</span></p>
-          <h1 class="logo" id="gameTitle" aria-label="云端金矿">
-            <span class="logo-shadow" aria-hidden="true">云端金矿</span>
-            <span class="logo-face" aria-hidden="true">云端金矿</span>
-          </h1>
-          <div class="logo-ribbon" aria-hidden="true">
-            <span class="ribbon-line"></span>
-            <span class="logo-en">CLOUD GOLD</span>
-            <span class="ribbon-line"></span>
-          </div>
-        </header>
-
-        <div class="title-panel pixel-panel">
-          <div class="title-copy">
-            <p class="title-slogan">钩准一点，黄金多一点！</p>
-            <p class="title-desc">蓝天白云下的云端矿场开张啦——甩动抓钩，把埋在地底的宝贝统统拉回来。</p>
-          </div>
-          <ul class="how-list" aria-label="玩法速览">
-            <li class="how-item">
-              <span class="how-num" aria-hidden="true">01</span>
-              <span class="how-text"><b>看准时机</b><small>按空格或点击画面放钩</small></span>
-            </li>
-            <li class="how-item">
-              <span class="how-num" aria-hidden="true">02</span>
-              <span class="how-text"><b>挑值钱的抓</b><small>钻石轻盈值钱，巨石又重又便宜</small></span>
-            </li>
-            <li class="how-item">
-              <span class="how-num" aria-hidden="true">03</span>
-              <span class="how-text"><b>达标就过关</b><small>倒计时结束前凑够本关目标</small></span>
-            </li>
+    <!-- ================= 关于我 ================= -->
+    <section class="section" id="about" aria-labelledby="aboutTitle">
+      <h2 class="section-title" id="aboutTitle">关于我</h2>
+      <div class="about-card pixel-panel">
+        <div class="about-avatar" aria-hidden="true">?/</div>
+        <div class="about-copy">
+          <p class="about-lead">这里放一句自我介绍，让人一眼知道你是谁、在做什么。</p>
+          <p>补充一段经历：擅长什么方向、做过哪些事、对什么有热情。可以写学习、工作或开源经历，两三句即可。</p>
+          <ul class="about-meta">
+            <li><b>坐标</b><span>你的城市</span></li>
+            <li><b>状态</b><span>开放合作 / 欢迎交流</span></li>
+            <li><b>兴趣</b><span>像素风 · 网页游戏 · 前端工程</span></li>
           </ul>
-          <div class="title-actions">
-            <button id="btnStart" class="pixel-btn pixel-btn--primary pixel-btn--hero" type="button">
-              <svg class="btn-icon" viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true">
-                <g fill="#15284b"><rect x="8" y="5" width="2" height="11"/><rect x="7" y="15" width="4" height="2"/></g>
-                <g fill="#c76018"><rect x="3" y="1" width="2" height="3"/><rect x="5" y="2" width="3" height="2"/><rect x="8" y="3" width="4" height="2"/><rect x="12" y="4" width="3" height="2"/><rect x="14" y="6" width="2" height="3"/><rect x="1" y="4" width="2" height="2"/></g>
-              </svg>
-              <span>开始挖矿</span>
-              <span class="btn-arrow" aria-hidden="true">▶</span>
-            </button>
-            <div class="record-chip" aria-label="历史最佳资产">
-              <span class="record-icon" aria-hidden="true">★</span>
-              <span class="record-label">最佳资产</span>
-              <strong id="bestTitle">$0</strong>
-            </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 技能 ================= -->
+    <section class="section" id="skills" aria-labelledby="skillsTitle">
+      <h2 class="section-title" id="skillsTitle">技能</h2>
+      <div class="skill-grid">
+        <div class="skill-card pixel-panel">
+          <span class="skill-ico" aria-hidden="true">JS</span>
+          <h3>前端开发</h3>
+          <p>HTML / CSS / JavaScript，零依赖也能做出好玩的东西。</p>
+        </div>
+        <div class="skill-card pixel-panel">
+          <span class="skill-ico" aria-hidden="true">PT</span>
+          <h3>像素美术</h3>
+          <p>用 SVG 与 Canvas 手绘像素风界面、图标与动画。</p>
+        </div>
+        <div class="skill-card pixel-panel">
+          <span class="skill-ico" aria-hidden="true">GM</span>
+          <h3>游戏开发</h3>
+          <p>从玩法设计到引擎实现，把小游戏完整做上线。</p>
+        </div>
+        <div class="skill-card pixel-panel">
+          <span class="skill-ico" aria-hidden="true">BE</span>
+          <h3>后端 / 工具</h3>
+          <p>Node、脚本与自动化，让重复的事交给代码。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 作品 ================= -->
+    <section class="section" id="works" aria-labelledby="worksTitle">
+      <h2 class="section-title" id="worksTitle">作品</h2>
+      <div class="work-grid">
+        <a class="work-card pixel-panel" href="cloud-gold/index.html">
+          <div class="work-cover work-cover--gold" aria-hidden="true">
+            <span class="work-glyph">⛏</span>
+          </div>
+          <div class="work-body">
+            <h3>云端金矿</h3>
+            <p>蓝天白云下的像素风黄金矿工。甩抓钩、抓金块，倒计时前达成目标。</p>
+            <span class="work-tag">网页游戏</span>
+          </div>
+        </a>
+
+        <div class="work-card pixel-panel work-card--soon">
+          <div class="work-cover work-cover--ghost" aria-hidden="true">
+            <span class="work-glyph">◇</span>
+          </div>
+          <div class="work-body">
+            <h3>作品占位</h3>
+            <p>这里换成你的下一个项目，替换标题、描述与封面。</p>
+            <span class="work-tag">即将上线</span>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- ================= 暂停界面 ================= -->
-      <section class="screen screen--modal" id="screenPause" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
-        <div class="modal pixel-panel modal--pause">
-          <span class="modal-badge modal-badge--sky">PAUSED · 暂停</span>
-          <h2 class="modal-title" id="pauseTitle">休息一下，喝口茶</h2>
-          <p class="modal-sub">倒计时已经停住，矿脉不会跑。</p>
-          <div class="pause-keys" aria-label="操作说明">
-            <div><kbd>空格</kbd><span>放钩</span></div>
-            <div><kbd>P</kbd><span>暂停 / 继续</span></div>
-            <div><kbd>M</kbd><span>音效开关</span></div>
-            <div><kbd>R</kbd><span>重开本关</span></div>
-          </div>
-          <div class="modal-actions">
-            <button id="btnResume" class="pixel-btn pixel-btn--primary" type="button"><span>继续挖矿</span><span class="btn-key">P</span></button>
-            <button id="btnRestartLevel" class="pixel-btn pixel-btn--ghost" type="button">重开本关</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= 过关界面 ================= -->
-      <section class="screen screen--modal" id="screenClear" role="dialog" aria-modal="true" aria-labelledby="clearTitle" hidden>
-        <div class="modal pixel-panel modal--clear">
-          <div class="result-stars" id="clearStars" aria-hidden="true"></div>
-          <span class="modal-badge modal-badge--gold">目标达成</span>
-          <h2 class="modal-title" id="clearTitle">这一钩，漂亮！</h2>
-          <p class="modal-sub" id="clearSub">第 1 关 · 云上来客</p>
-          <div class="result-board">
-            <div class="result-row"><span>本关收入</span><strong id="clearEarnings">$0</strong></div>
-            <div class="result-row"><span>剩余 <b id="clearTimeLeft">0</b> 秒 · 时间奖励</span><strong class="positive" id="clearBonus">+$0</strong></div>
-            <div class="result-row result-row--total"><span>总资产</span><strong id="clearBankroll">$0</strong></div>
-          </div>
-          <p class="next-goal">下一关：<b id="nextName">钻石在哪里</b> <span class="next-sep">·</span> 目标 <b id="nextGoal">$1,050</b></p>
-          <div class="modal-actions">
-            <button id="btnNextLevel" class="pixel-btn pixel-btn--primary modal-main-btn" type="button"><span>下一关</span><span class="btn-arrow" aria-hidden="true">▶</span></button>
-          </div>
-          <p class="modal-footnote"><kbd>Enter</kbd> 继续挖矿</p>
-        </div>
-      </section>
-
-      <!-- ================= 失败界面 ================= -->
-      <section class="screen screen--modal" id="screenOver" role="dialog" aria-modal="true" aria-labelledby="overTitle" hidden>
-        <div class="modal pixel-panel modal--over">
-          <span class="modal-badge modal-badge--red">时间到</span>
-          <h2 class="modal-title" id="overTitle">矿脉还没挖完呢！</h2>
-          <p class="modal-sub" id="overSub">第 1 关：还差一点就达标了</p>
-          <div class="result-board">
-            <div class="result-row"><span>本关收入 / 目标</span><strong id="overEarnings">$0 / $650</strong></div>
-            <div class="result-row"><span>到达关卡</span><strong id="overLevel">第 1 关</strong></div>
-            <div class="result-row"><span>最佳资产</span><strong id="overBest">$0</strong></div>
-            <div class="result-row result-row--total"><span>本轮资产</span><strong id="overBankroll">$0</strong></div>
-          </div>
-          <p class="over-tip" id="overTip">小提示：先抓轻巧又值钱的钻石，再慢慢搬金块。</p>
-          <div class="modal-actions">
-            <button id="btnRetry" class="pixel-btn pixel-btn--primary" type="button"><span>再挖一次</span><span class="btn-key">Enter</span></button>
-            <button id="btnHome" class="pixel-btn pixel-btn--ghost" type="button">从头开始</button>
-          </div>
-        </div>
-      </section>
-
-      <div class="sr-only" id="liveRegion" aria-live="polite" aria-atomic="true"></div>
-    </div>
-
-    <footer class="page-footer">
-      <span class="footer-brand"><i aria-hidden="true">◆</i> 云端金矿 <em>CLOUD GOLD</em></span>
-      <span class="footer-controls"><kbd>空格</kbd> / <kbd>点击</kbd> 放钩 <i>·</i> <kbd>P</kbd> 暂停 <i>·</i> <kbd>M</kbd> 静音 <i>·</i> <kbd>Enter</kbd> 确认</span>
-    </footer>
+    <!-- ================= 联系 ================= -->
+    <section class="section" id="contact" aria-labelledby="contactTitle">
+      <h2 class="section-title" id="contactTitle">联系</h2>
+      <div class="contact-card pixel-panel">
+        <p class="contact-lead">想合作、交流，或一起做点好玩的？欢迎来聊。</p>
+        <ul class="contact-list">
+          <li><b>邮箱</b><a href="mailto:you@example.com">you@example.com</a></li>
+          <li><b>GitHub</b><a href="https://github.com/yourname" target="_blank" rel="noopener">github.com/yourname</a></li>
+          <li><b>微信</b><span>your-wechat</span></li>
+        </ul>
+      </div>
+    </section>
   </main>
 
-  <noscript>
-    <div class="noscript-note">云端金矿需要启用 JavaScript 才能运行，请在浏览器设置中允许脚本后刷新页面。</div>
-  </noscript>
-
-  <script src="src/config.js"></script>
-  <script src="src/levels.js"></script>
-  <script src="src/engine.js"></script>
-  <script src="src/audio.js"></script>
-  <script src="src/art.js"></script>
-  <script src="src/renderer.js"></script>
-  <script src="src/main.js"></script>
+  <footer class="page-footer">
+    <span class="footer-brand"><i aria-hidden="true">◆</i> 你的名字 <em>PORTFOLIO</em></span>
+    <span class="footer-copy">© 2026 个人主页 · 像素风</span>
+  </footer>
 </body>
 </html>
